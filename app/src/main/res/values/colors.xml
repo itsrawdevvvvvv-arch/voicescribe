@@ -1,0 +1,13 @@
+<resources>
+    <color name="bg">#08080F</color>
+    <color name="card">#14141F</color>
+    <color name="card_stroke">#22FFFFFF</color>
+    <color name="ink">#F4F4FA</color>
+    <color name="muted">#8B8BA0</color>
+    <color name="dim">#5D5D72</color>
+    <color name="pink">#FF2E9A</color>
+    <color name="violet">#A22BFF</color>
+    <color name="green">#39D98A</color>
+    <color name="orange1">#FF8A3D</color>
+    <color name="orange2">#FF4D6D</color>
+</resources>

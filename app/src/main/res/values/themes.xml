@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.EchoType" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:statusBarColor">#08080F</item>
+        <item name="android:navigationBarColor">#08080F</item>
+        <item name="android:windowBackground">#08080F</item>
+        <item name="colorPrimary">@color/violet</item>
+        <item name="colorAccent">@color/pink</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+    </style>
+</resources>

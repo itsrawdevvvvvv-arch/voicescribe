@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">EchoType</string>
+    <string name="accessibility_label">EchoType voice typing</string>
+    <string name="accessibility_desc">Lets EchoType insert the words you speak into the text field you are using.</string>
+</resources>

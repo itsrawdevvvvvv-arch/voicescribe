@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Voice Typing"
+                android:textColor="@color/ink"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/hSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Whisper large-v3-turbo · on-device"
+                android:textColor="@color/dim"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btnGear"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_pill"
+            android:padding="9dp"
+            android:src="@drawable/ic_settings"
+            android:contentDescription="Settings" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include android:id="@+id/pageDictate" layout="@layout/page_dictate" />
+        <include android:id="@+id/pageFiles" layout="@layout/page_files" />
+        <include android:id="@+id/pageEditor" layout="@layout/page_editor" />
+        <include android:id="@+id/pageSettings" layout="@layout/page_settings" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#0C0C14"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout android:id="@+id/navDictate" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="4dp">
+            <ImageView android:id="@+id/icDictate" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_mic" android:contentDescription="Type" />
+            <TextView android:id="@+id/lbDictate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Type" android:textColor="@color/ink" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navFiles" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="4dp">
+            <ImageView android:id="@+id/icFiles" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_files" android:contentDescription="Files" />
+            <TextView android:id="@+id/lbFiles" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Files" android:textColor="@color/dim" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navEditor" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="4dp">
+            <ImageView android:id="@+id/icEditor" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_srt" android:contentDescription="SRT" />
+            <TextView android:id="@+id/lbEditor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="SRT" android:textColor="@color/dim" android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navSettings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:padding="4dp">
+            <ImageView android:id="@+id/icSettings" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_settings" android:contentDescription="Settings" />
+            <TextView android:id="@+id/lbSettings" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Settings" android:textColor="@color/dim" android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
