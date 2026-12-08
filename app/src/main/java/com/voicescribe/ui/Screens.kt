@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -173,6 +174,7 @@ fun VoiceScreen(st: ScribeState, onMenu: () -> Unit) {
     var phase by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(st.recording) {
+        if (!st.recording) return@LaunchedEffect
         while (true) {
             delay(130)
             phase += 0.055f
@@ -851,6 +853,10 @@ fun ModelSheet(st: ScribeState) {
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(Brush.verticalGradient(listOf(Color(0xFF14121C), Color(0xFF0A0910))))
                 .border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { }
                 .padding(18.dp)
                 .imePadding()
         ) {
