@@ -164,7 +164,7 @@ object MediaDecoder {
                             }
                             chunk
                         }
-                        resampler.process(chunk, out)
+                        resampler.process(frames, out)
                     }
                     codec.releaseOutputBuffer(outIdx, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outDone = true
