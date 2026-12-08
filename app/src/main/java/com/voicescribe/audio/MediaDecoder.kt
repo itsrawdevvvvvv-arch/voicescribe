@@ -17,7 +17,7 @@ import kotlin.math.min
 object MediaDecoder {
 
     const val TARGET_RATE = 16000
-    const val MAX_MINUTES = 40
+    const val MAX_MINUTES = 25
 
     data class Decoded(val samples: FloatArray, val durationMs: Long, val truncated: Boolean)
 

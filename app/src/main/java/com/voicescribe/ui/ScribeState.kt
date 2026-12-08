@@ -41,9 +41,10 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
     var modelSheetOpen by mutableStateOf(false)
 
     // ---- model -------------------------------------------------------------
-    var model by mutableStateOf(Models.byId(prefs.modelId) ?: Models.recommended(ctx))
+    var model by mutableStateOf(Models.byId(prefs.modelId) ?: Models.turbo)
     var modelState by mutableStateOf("missing")      // missing | loading | ready | error
     var downloadProgress by mutableFloatStateOf(-1f) // -1 = idle
+    var downloadingId by mutableStateOf<String?>(null)
     var modelError by mutableStateOf<String?>(null)
 
     val recommended = Models.recommended(ctx)
@@ -105,10 +106,12 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
         if (downloadProgress >= 0f) return
         scope.launch {
             downloadProgress = 0f
+            downloadingId = m.id
             modelError = null
             val dest = Models.file(ctx, m)
             val ok = Downloader.download(m.url, dest) { p -> downloadProgress = p }
             downloadProgress = -1f
+            downloadingId = null
             if (ok) {
                 model = m
                 prefs.modelId = m.id

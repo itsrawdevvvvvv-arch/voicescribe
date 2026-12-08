@@ -41,7 +41,11 @@ Java_com_voicescribe_asr_WhisperLib_nativeLoad(JNIEnv * env, jclass, jstring jpa
     cp.use_gpu    = false;
     cp.flash_attn = false;
 
-    g_ctx = whisper_init_from_file_with_params(path.c_str(), cp);
+    try {
+        g_ctx = whisper_init_from_file_with_params(path.c_str(), cp);
+    } catch (...) {
+        g_ctx = nullptr;
+    }
     LOGI("model load %s -> %s (threads=%d)", path.c_str(), g_ctx ? "ok" : "failed", g_threads);
     return g_ctx ? JNI_TRUE : JNI_FALSE;
 }
@@ -73,6 +77,7 @@ Java_com_voicescribe_asr_WhisperLib_nativeTranscribe(JNIEnv * env, jclass,
     std::lock_guard<std::mutex> lock(g_mutex);
     if (g_ctx == nullptr) return nullptr;
 
+    try {
     const jsize n = env->GetArrayLength(jpcm);
     if (n <= 0) return nullptr;
 
@@ -100,8 +105,9 @@ Java_com_voicescribe_asr_WhisperLib_nativeTranscribe(JNIEnv * env, jclass,
         return nullptr;
     }
 
-    const int n_segments = whisper_full_n_segments(g_ctx);
     std::vector<std::string> rows;
+
+    const int n_segments = whisper_full_n_segments(g_ctx);
     rows.reserve(1024);
 
     for (int i = 0; i < n_segments; i++) {
@@ -127,6 +133,10 @@ Java_com_voicescribe_asr_WhisperLib_nativeTranscribe(JNIEnv * env, jclass,
         env->DeleteLocalRef(js);
     }
     return out;
+    } catch (...) {
+        LOGE("nativeTranscribe: out of memory");
+        return nullptr;
+    }
 }
 
 extern "C"

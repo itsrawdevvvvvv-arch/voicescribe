@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -255,6 +256,7 @@ private fun ModelBanner(st: ScribeState) {
 
 @Composable
 private fun HeroCard(modifier: Modifier, st: ScribeState, phase: Float, onTap: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
     Box(
         modifier
             .clip(C.heroShape)
@@ -286,6 +288,24 @@ private fun HeroCard(modifier: Modifier, st: ScribeState, phase: Float, onTap: (
         ) {
             Label("Live session", Color(0xB3FFFFFF), 9, 16)
             Spacer(Modifier.weight(1f))
+            if (st.transcript.isNotBlank()) {
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(100))
+                        .background(Color(0x2E0F041A))
+                        .clickable {
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(st.transcript))
+                            st.say("Transcript copied")
+                        }
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Glyph(GlyphKind.COPY, 11.dp, Color(0xE6FFFFFF))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Copy", color = Color(0xE6FFFFFF), fontSize = 8.5.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(Modifier.width(8.dp))
+            }
             Box(
                 Modifier
                     .size(28.dp)
@@ -891,7 +911,7 @@ fun ModelSheet(st: ScribeState) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         when {
-                            st.downloadProgress >= 0f && m.id == st.model.id -> "${(st.downloadProgress * 100).toInt()}%"
+                            st.downloadProgress >= 0f && st.downloadingId == m.id -> "${(st.downloadProgress * 100).toInt()}%"
                             installed -> "Use"
                             else -> "Get"
                         },
@@ -906,7 +926,7 @@ fun ModelSheet(st: ScribeState) {
                 ProgressBar(st.downloadProgress, tint = Color(0xFFF6ECFF))
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Downloading ${st.model.name} · ${(st.downloadProgress * 100).toInt()}%",
+                    "Downloading ${Models.byId(st.downloadingId ?: "")?.name ?: "model"} · ${(st.downloadProgress * 100).toInt()}%",
                     color = C.muted, fontSize = 9.sp
                 )
             }
