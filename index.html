@@ -305,9 +305,45 @@
   .batchBtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:rgba(10,18,50,.6);border:1px solid rgba(255,255,255,.2)}
   .batchBtn svg{width:15px;height:15px}
   .empty{font-size:10px;color:rgba(243,238,252,.28);text-align:center;letter-spacing:.04em}
+
+  .dl{
+    position:relative;z-index:2;display:flex;align-items:center;gap:14px;
+    width:min(100%,430px);padding:12px 14px;border-radius:20px;
+    background:linear-gradient(150deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 20px 40px -28px rgba(120,80,240,.9), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .dl .mark{
+    width:36px;height:36px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(150deg,#6a35e0,#a52fc4 55%,#ec3fa4);
+    box-shadow:0 8px 18px -8px rgba(236,63,164,.8);
+  }
+  .dl .mark svg{width:16px;height:16px}
+  .dl .txt{flex:1;min-width:0}
+  .dl .txt b{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+  .dl .txt span{display:block;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .dl .get{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:100px;
+    font-size:10.5px;font-weight:600;color:#fff;text-decoration:none;
+    background:linear-gradient(135deg,#2b3a72,#1b2450);
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .dl .get svg{width:13px;height:13px}
 </style>
 </head>
 <body>
+
+<div class="dl">
+  <div class="mark"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="2.5" width="6" height="11" rx="3" stroke="#fff" stroke-width="1.8"/><path d="M6 11.5c0 3.3 2.7 6 6 6s6-2.7 6-6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 17.5v4M9 21.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+  <div class="txt">
+    <b>VoiceScribe 0.1.0 beta</b>
+    <span>Android 9+ · arm64 · on-device Whisper</span>
+  </div>
+  <a class="get" href="https://github.com/itsrawdevvvvvv-arch/voicescribe/releases/latest/download/app-debug.apk">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11M8 11l4 4 4-4M5 19h14" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    APK
+  </a>
+</div>
 
 <div class="switch" id="switch">
   <button class="chip on" data-view="voice">Voice typing</button>
@@ -360,9 +396,9 @@
                 <span class="pillTag">on-device</span>
               </div>
               <div>
-                <div class="big">Base · English</div>
-                <div class="sub">31 MB · ~0.4× realtime</div>
-                <div class="models"><b>tiny</b><b class="on">base</b><b>small</b></div>
+                <div class="big">Large v3 Turbo</div>
+                <div class="sub">574 MB · 99 languages</div>
+                <div class="models"><b class="on">turbo</b><b>small</b><b>base</b></div>
               </div>
             </div>
 
