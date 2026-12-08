@@ -107,37 +107,51 @@ object WhisperEngine {
     }
 
     /**
-     * Long file transcription in 45 s windows to keep memory flat and to report
-     * progress. A 0.4 s guard drops duplicated words at the seams.
+     * Long file transcription: raw float32 PCM on disk, read back in 45 s windows
+     * so heap use stays around 3 MB regardless of file length. A 0.4 s guard drops
+     * duplicated words at the seams.
      */
-    suspend fun transcribeWords(
-        pcm: FloatArray,
+    suspend fun transcribeFile(
+        file: java.io.File,
         lang: String,
         onProgress: (Float) -> Unit = {}
     ): List<Word> {
         val sr = 16000
+        val total = file.length() / 4L
+        if (total <= 0L) return emptyList()
         val window = sr * 45
-        if (pcm.size <= window + sr) {
-            onProgress(1f)
-            return words(pcm, lang)
-        }
-        val out = ArrayList<Word>(pcm.size / 8000)
-        var pos = 0
-        var chunkIndex = 0
-        var lastEnd = -10_000L
-        while (pos < pcm.size) {
-            val end = min(pcm.size, pos + window)
-            val slice = pcm.copyOfRange(pos, end)
-            val offset = pos * 1000L / sr
-            val ws = mergeWords(tokens(slice, lang), offset, chunkIndex * 1000)
-            for (w in ws) {
-                if (w.startMs + 250 >= lastEnd) out.add(w)
+        val raf = java.io.RandomAccessFile(file, "r")
+        try {
+            val bb = java.nio.ByteBuffer.allocate(window * 4)
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            val out = ArrayList<Word>((total / 8000).toInt() + 16)
+            var pos = 0L
+            var chunkIndex = 0
+            var lastEnd = -10_000L
+            while (pos < total) {
+                val n = min(window.toLong(), total - pos).toInt()
+                val bytes = n * 4
+                raf.seek(pos * 4)
+                raf.readFully(bb.array(), 0, bytes)
+                val pcm = FloatArray(n)
+                java.nio.ByteBuffer.wrap(bb.array(), 0, bytes)
+                    .order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    .asFloatBuffer()
+                    .get(pcm)
+
+                val offset = pos * 1000L / sr
+                val ws = mergeWords(tokens(pcm, lang), offset, chunkIndex * 1000)
+                for (w in ws) {
+                    if (w.startMs + 250 >= lastEnd) out.add(w)
+                }
+                if (ws.isNotEmpty()) lastEnd = ws.last().endMs
+                pos += n
+                chunkIndex++
+                onProgress(pos.toFloat() / total)
             }
-            if (ws.isNotEmpty()) lastEnd = ws.last().endMs
-            pos = end
-            chunkIndex++
-            onProgress(pos.toFloat() / pcm.size)
+            return out
+        } finally {
+            runCatching { raf.close() }
         }
-        return out
     }
 }

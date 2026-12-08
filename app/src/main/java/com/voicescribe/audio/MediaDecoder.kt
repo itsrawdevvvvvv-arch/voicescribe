@@ -6,40 +6,58 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import java.io.BufferedOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.min
+import kotlin.math.max
 
 /**
- * Decodes any audio (or the audio track of a video) to 16 kHz mono float PCM.
- * Streaming decode + streaming resample keeps RAM flat, which matters on 3-4 GB
- * devices. Files longer than [MAX_MINUTES] are truncated with a flag.
+ * Decodes any audio (or the audio track of a video) to 16 kHz mono float PCM and
+ * writes it to a scratch file. Nothing large is kept on the Java heap, which is
+ * what makes 25-minute files safe on a 3-4 GB phone.
  */
 object MediaDecoder {
 
     const val TARGET_RATE = 16000
     const val MAX_MINUTES = 25
 
-    data class Decoded(val samples: FloatArray, val durationMs: Long, val truncated: Boolean)
+    data class Decoded(val durationMs: Long, val truncated: Boolean)
 
-    private class FloatBuf(capacity: Int = 1 shl 16) {
-        var data = FloatArray(capacity)
+    /** Little-endian float32 sink. */
+    private class FloatSink(file: File, private val maxSamples: Long) {
+        private val out = BufferedOutputStream(FileOutputStream(file), 1 shl 16)
+        private val bb = ByteBuffer.allocate(8192 * 4).order(ByteOrder.LITTLE_ENDIAN)
+
+        var count = 0L
             private set
-        var size = 0
+        var full = false
             private set
 
         fun add(v: Float) {
-            if (size == data.size) {
-                val next = min(data.size * 2, 1 shl 26)
-                if (next == data.size) {
-                    data = data.copyOf(data.size + 1 shl 16)
-                } else {
-                    data = data.copyOf(next)
-                }
+            if (full) return
+            if (bb.remaining() < 4) drain()
+            bb.putFloat(v)
+            count++
+            if (count >= maxSamples) {
+                full = true
+                drain()
             }
-            data[size++] = v
         }
 
-        fun toArray(): FloatArray = data.copyOf(size)
+        private fun drain() {
+            if (bb.position() > 0) {
+                out.write(bb.array(), 0, bb.position())
+                bb.clear()
+            }
+        }
+
+        fun close() {
+            drain()
+            runCatching { out.flush() }
+            runCatching { out.close() }
+        }
     }
 
     /** Linear resampler that carries its phase across buffers. */
@@ -48,7 +66,7 @@ object MediaDecoder {
         private var prev = 0f
         private var hasPrev = false
 
-        fun process(input: FloatArray, out: FloatBuf) {
+        fun process(input: FloatArray, sink: FloatSink) {
             if (input.isEmpty()) return
             if (!hasPrev) {
                 prev = input[0]
@@ -61,7 +79,7 @@ object MediaDecoder {
                 val a = if (i == 0) prev else input[i - 1]
                 val b = input[i]
                 while (frac < 1.0) {
-                    out.add(a + (b - a) * frac.toFloat())
+                    sink.add(a + (b - a) * frac.toFloat())
                     frac += step
                 }
                 frac -= 1.0
@@ -71,7 +89,7 @@ object MediaDecoder {
         }
     }
 
-    fun decode(ctx: Context, uri: Uri): Decoded {
+    fun decode(ctx: Context, uri: Uri, dest: File): Decoded {
         val extractor = MediaExtractor()
         val pfd = ctx.contentResolver.openFileDescriptor(uri, "r")
             ?: throw IllegalStateException("Cannot open this file")
@@ -101,16 +119,15 @@ object MediaDecoder {
         codec.start()
 
         var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        var channels = maxOf(1, format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
+        var channels = max(1, format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
         var floatPcm = false
 
-        val out = FloatBuf(1 shl 18)
+        val maxSamples = MAX_MINUTES * 60L * TARGET_RATE
+        val sink = FloatSink(dest, maxSamples)
         val resampler = StreamResampler(sampleRate)
         val info = MediaCodec.BufferInfo()
         var inDone = false
         var outDone = false
-        var truncated = false
-        val maxSamples = MAX_MINUTES * 60 * TARGET_RATE
 
         try {
             while (!outDone) {
@@ -133,7 +150,7 @@ object MediaDecoder {
                 if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     val f = codec.outputFormat
                     sampleRate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                    channels = maxOf(1, f.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
+                    channels = max(1, f.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
                     floatPcm = f.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                             f.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
                 } else if (outIdx >= 0) {
@@ -164,29 +181,25 @@ object MediaDecoder {
                             }
                             chunk
                         }
-                        resampler.process(frames, out)
+                        resampler.process(frames, sink)
                     }
                     codec.releaseOutputBuffer(outIdx, false)
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outDone = true
                 }
 
-                if (out.size >= maxSamples) {
-                    truncated = true
-                    outDone = true
-                }
+                if (sink.full) outDone = true
             }
         } finally {
             runCatching { codec.stop() }
             runCatching { codec.release() }
             runCatching { extractor.release() }
             runCatching { pfd.close() }
+            sink.close()
         }
 
-        val samples = out.toArray()
         return Decoded(
-            samples = samples,
-            durationMs = samples.size * 1000L / TARGET_RATE,
-            truncated = truncated
+            durationMs = sink.count * 1000L / TARGET_RATE,
+            truncated = sink.full
         )
     }
 }

@@ -233,11 +233,12 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
         notice = null
 
         scope.launch {
+            val pcmFile = File(ctx.cacheDir, "vs-${System.currentTimeMillis()}.pcm")
             try {
-                val decoded = withContext(Dispatchers.IO) { MediaDecoder.decode(ctx, uri) }
+                val decoded = withContext(Dispatchers.IO) { MediaDecoder.decode(ctx, uri, pcmFile) }
                 pickedMs = decoded.durationMs
                 stage = "Transcribing on-device…"
-                val raw = WhisperEngine.transcribeWords(decoded.samples, prefs.language) { p ->
+                val raw = WhisperEngine.transcribeFile(pcmFile, prefs.language) { p ->
                     progress = p
                 }
                 if (raw.isEmpty()) {
@@ -280,6 +281,7 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
             } catch (t: Throwable) {
                 say(t.message ?: "Conversion failed")
             } finally {
+                withContext(Dispatchers.IO) { pcmFile.delete() }
                 busy = false
             }
         }

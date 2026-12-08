@@ -98,6 +98,8 @@ Java_com_voicescribe_asr_WhisperLib_nativeTranscribe(JNIEnv * env, jclass,
     wp.no_context       = true;
     wp.single_segment   = false;
     wp.suppress_blank   = true;
+    wp.suppress_nst     = true;
+    wp.greedy.best_of   = 1;
     wp.temperature_inc  = 0.0f;
 
     if (whisper_full(g_ctx, wp, pcm.data(), (int) pcm.size()) != 0) {
