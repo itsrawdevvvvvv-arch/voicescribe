@@ -99,7 +99,10 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
         modelError = null
         val ok = withContext(Dispatchers.Default) { WhisperEngine.load(file.absolutePath) }
         modelState = if (ok) "ready" else "error"
-        if (!ok) modelError = "Couldn't load the model — not enough free memory. Try Base English."
+        if (!ok) modelError = if (!WhisperEngine.available)
+            "This build ships arm64-native code only. Reinstall a 64-bit ARM build."
+        else
+            "Couldn't load the model — not enough free memory. Try Base English."
     }
 
     fun install(m: WhModel) {

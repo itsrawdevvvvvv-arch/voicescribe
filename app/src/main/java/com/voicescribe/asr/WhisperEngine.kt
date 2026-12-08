@@ -30,6 +30,8 @@ object WhisperEngine {
     var loadedPath: String? = null
         private set
 
+    val available: Boolean get() = WhisperLib.available
+
     val cores: Int by lazy { runCatching { WhisperLib.nativeCores() }.getOrDefault(4) }
 
     fun threadCount(): Int = when {
@@ -39,6 +41,11 @@ object WhisperEngine {
     }
 
     suspend fun load(path: String, threads: Int = threadCount()): Boolean = mutex.withLock {
+        if (!WhisperLib.available) {
+            ready = false
+            loadedPath = null
+            return@withLock false
+        }
         val ok = withContext(Dispatchers.IO) { WhisperLib.nativeLoad(path, threads) }
         ready = ok
         loadedPath = if (ok) path else null
