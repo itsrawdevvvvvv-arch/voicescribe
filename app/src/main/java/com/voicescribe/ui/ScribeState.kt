@@ -304,12 +304,12 @@ class ScribeState(val ctx: Context, private val scope: CoroutineScope) {
         library.addAll(Library.load(ctx))
     }
 
-    fun setWordMode(v: Boolean) {
+    fun applyWordMode(v: Boolean) {
         wordMode = v
         prefs.wordMode = v
     }
 
-    fun setRefine(v: Boolean) {
+    fun applyRefine(v: Boolean) {
         refine = v
         prefs.refine = v
     }

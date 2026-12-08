@@ -446,7 +446,7 @@ private fun BlueCard(modifier: Modifier, st: ScribeState) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Label("Auto punctuate", Color(0xB3FFFFFF), 8, 12)
             Spacer(Modifier.weight(1f))
-            Toggle(on = st.refine) { st.setRefine(it) }
+            Toggle(on = st.refine) { st.applyRefine(it) }
         }
 
         Row(
@@ -491,9 +491,9 @@ fun SrtScreen(st: ScribeState, onMenu: () -> Unit) {
         Spacer(Modifier.height(8.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Chip("Sentence captions", !st.wordMode) { st.setWordMode(false) }
+            Chip("Sentence captions", !st.wordMode) { st.applyWordMode(false) }
             Spacer(Modifier.width(8.dp))
-            Chip("Word by word", st.wordMode) { st.setWordMode(true) }
+            Chip("Word by word", st.wordMode) { st.applyWordMode(true) }
         }
 
         Box(
@@ -641,7 +641,7 @@ private fun SrtSheet(st: ScribeState, onPick: () -> Unit) {
                     color = Color(0xCCFFFFFF), fontSize = 10.sp
                 )
                 Spacer(Modifier.weight(1f))
-                Toggle(on = st.refine) { st.setRefine(it) }
+                Toggle(on = st.refine) { st.applyRefine(it) }
             }
             Spacer(Modifier.height(10.dp))
         }
